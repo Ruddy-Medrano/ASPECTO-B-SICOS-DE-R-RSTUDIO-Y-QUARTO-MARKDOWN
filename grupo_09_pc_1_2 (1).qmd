@@ -1,0 +1,373 @@
+---
+Title: "grupo_09_pc1_1_2"
+Author: "Fernanda Lovon"
+Integrantes: 
+1. Franco Lobaton, Summy Zaray
+2. Lovon Ventura, Carla Fernanda
+3. Medrano Flores, Ruddy Isabel
+4. Pichihua Romero, Erick Efraín
+---
+
+# PRACTICA CALIFICADA 1 - NUMERO 2 
+
+## Introducción
+
+En este trabajo se realizará el manejo e inspección de una base de datos relacionada con casos de dengue utilizando RStudio. Primero se revisará la estructura y el contenido de los datos para identificar las variables y posibles valores faltantes o errores. Luego, se realizarán diferentes procedimientos de limpieza y transformación de variables, como cambiar nombres, convertir variables a factores, agrupar categorías y crear nuevas variables. De esta manera, podremos organizar adecuadamente la información y dejar la base de datos preparada para realizar análisis estadísticos posteriores.
+
+## 1. Inspección de datos: el paso siguiente a la importación de un dataset
+
+En la sesión de práctica anterior se realizó la importación y exportación de datasets. Como siguiente paso en el proceso de análisis de datos, se realizará la **inspección de la base de datos**, con el objetivo de identificar posibles anomalías y conocer la estructura de la información antes de realizar modificaciones o análisis posteriores.
+
+La inspección permite revisar las observaciones, variables y tipos de datos contenidos en el dataset. Para este trabajo se utilizará la base de datos **`dengue.csv`**, que contiene información relacionada con pacientes evaluados para dengue.
+
+## 2. Los paquetes y el dataset para esta sesión
+
+Para realizar la inspección y el manejo de los datos se utilizarán diferentes funciones de R y del paquete **tidyverse**, que facilita la manipulación y organización de datasets. También se utilizará **janitor** para la limpieza de los nombres de las variables.
+
+### Instalación de paquetes
+
+```{r}
+install.packages("tidyverse")
+install.packages("janitor")
+```
+
+Carga de paquetes
+
+```{r}
+library(tidyverse)
+library(janitor)
+```
+
+## **Importación del dataset**
+
+Se importará la base de datos `dengue.csv` para disponer de la información que será utilizada durante el proceso de inspección y limpieza.
+
+```{r}
+data_dengue <- read.csv("/Users/fernanda/Downloads/BIOESTADISTICA/PRACTICA/2. PRACTICA PARA ESTUDIANTES/GRUPO 9 - dengue.csv")
+```
+
+## 3. El objeto tibble (tbl)
+
+Muchas de las funciones del paquete `tidyverse` trabajan de manera adecuada con objetos de tipo **tibble**, que constituyen una versión moderna de los data frames. Por ello, antes de continuar con la inspección y limpieza de los datos, se convertirá la base de dengue a este formato.
+
+```{r}
+data_dengue_1 <- as_tibble(data_dengue)
+```
+
+Para comprobar que el objeto se ha convertido correctamente:
+
+```{r}
+class(data_dengue_1)
+```
+
+> Se mantiene la base original `data_dengue` y se crea una nueva versión llamada `data_dengue_1`, de manera que la información original permanezca como respaldo antes de realizar modificaciones.
+
+# 4. Inspeccionando y realizando la limpieza de datos
+
+Una vez importada la base y convertida a formato tibble, se iniciará el proceso de **inspección y limpieza de los datos**. Este procedimiento permite conocer la estructura de la base e identificar posibles datos inconsistentes, valores faltantes o errores que puedan afectar el análisis.
+
+## 4.1 El número de variables y observaciones
+
+Primero se determinará el número de **observaciones** y **variables** que contiene la base de datos. La función `dim()` permite obtener estas dimensiones, mientras que `str()` y `glimpse()` proporcionan información adicional sobre las variables y sus tipos de datos.
+
+```{r}
+dim(data_dengue_1)
+```
+
+El primer número corresponde al número de **observaciones** y el segundo al número de **variables**.
+
+También se revisará la estructura de la base:
+
+```{r}
+str(data_dengue_1)
+```
+
+Finalmente, se utilizará `glimpse()` para obtener una visualización resumida de las variables:
+
+```{r}
+glimpse(data_dengue_1)
+```
+
+## 4.2 Corrigiendo los nombres de variables
+
+A partir de la inspección de la base de datos, se revisarán los nombres de las variables para comprobar que sigan una estructura adecuada para su manejo en R. Para ello, se utilizará la función `clean_names()` del paquete `janitor`, que permite estandarizar los nombres de las variables.
+
+```{r}
+data_dengue_2 <- clean_names(data_dengue_1)
+```
+
+Se compararán los nombres de las variables antes y después de aplicar la función:
+
+```{r}
+names(data_dengue_1)
+```
+
+```{r}
+names(data_dengue_2)
+```
+
+De esta manera, se podrá observar si los nombres de las variables fueron modificados y estandarizados correctamente.
+
+### **Cambio de nombre de una variable específica**
+
+Si fuera necesario modificar únicamente una variable, se puede utilizar la función `rename()`.
+
+En nuestra base, por ejemplo, podemos cambiar `genero` por `sexo`:
+
+```{r}
+data_dengue_3 <- data_dengue_2 |> 
+  rename(sexo = genero)
+```
+
+Para comprobar el cambio:
+
+```{r}
+names(data_dengue_3)
+```
+
+### **Uso del operador pipe `|>`**
+
+El operador `|>` permite realizar varias operaciones consecutivas sobre un mismo objeto, haciendo que el código sea más ordenado y fácil de leer.
+
+```{r}
+data_dengue_3 <- data_dengue_1 |> 
+  clean_names() |> 
+  rename(sexo = genero)
+```
+
+Así, primero se estandarizan los nombres de las variables y luego se modifica específicamente el nombre de `genero` a `sexo`.
+
+## **4.3 Eliminando columnas o filas vacías**
+
+La función `View()` permite visualizar la base de datos y comprobar si existen filas o columnas que no contengan información. En este caso, se revisará la base `data_dengue_3` antes de realizar cualquier eliminación.
+
+```{r}
+View(data_dengue_3)
+```
+
+Para identificar posibles valores vacíos en las variables de tipo texto, primero se convertirán los espacios vacíos en valores `NA`.
+
+```{r}
+data_dengue_3 <- data_dengue_3 |> 
+  mutate_if(is.character, list(~na_if(., "")))
+```
+
+Luego, se utilizará `remove_empty()` para eliminar filas o columnas completamente vacías.
+
+```{r}
+data_dengue_4 <- data_dengue_3 |> 
+  remove_empty(which = c("rows", "cols"))
+```
+
+Finalmente, se puede comprobar nuevamente la estructura:
+
+```{r}
+View(data_dengue_4)
+```
+
+En nuestra base de dengue no se observan valores faltantes en las variables, por lo que este procedimiento sirve principalmente como **verificación y limpieza preventiva**.
+
+## 4.4 Corrigiendo errores de tipeo o valores inválidos
+
+Las variables categóricas pueden presentar errores de escritura o categorías inconsistentes. Por ello, se revisarán las frecuencias de las variables categóricas para comprobar que sus valores sean válidos y estén correctamente registrados.
+
+### Variable Género
+
+```{r}
+data_dengue_4 |> count(sexo)
+```
+
+También podemos utilizar:
+
+```{r}
+table(data_dengue_4$sexo, useNA = "ifany")
+```
+
+### Variables de diagnóstico
+
+Se pueden revisar de la misma manera las variables `NS1`, `IgG`, `IgM` y `Resultado`:
+
+```{r}
+table(data_dengue_4$ns1, useNA = "ifany")
+```
+
+```{r}
+table(data_dengue_4$igg, useNA = "ifany")
+```
+
+```{r}
+table(data_dengue_4$igm, useNA = "ifany")
+```
+
+```{r}
+table(data_dengue_4$resultado, useNA = "ifany")
+```
+
+Estas comprobaciones permiten identificar si existen categorías inesperadas, errores de tipeo o valores perdidos antes de continuar con el análisis.
+
+## 4.5 Transformando una variable a factor
+
+Al importar un dataset, las variables categóricas pueden encontrarse como datos de tipo texto (`character`). Convertir una variable categórica a **factor** permite que R la reconozca como una variable con categorías definidas, lo cual facilita su manejo y análisis estadístico.
+
+Primero, se revisará la variable `sexo` y sus categorías:
+
+```{r}
+table(data_dengue_4$sexo)
+```
+
+Luego, se transformará la variable `sexo` a tipo factor:
+
+```{r}
+data_dengue_5 <- data_dengue_4 |> 
+  mutate(sexo = factor(sexo))
+```
+
+Para comprobar el tipo de variable:
+
+```{r}
+class(data_dengue_5$sexo)
+```
+
+Finalmente, se revisarán los niveles que contiene la variable:
+
+```{r}
+levels(data_dengue_5$sexo)
+```
+
+De esta manera, se podrá comprobar que la variable `sexo` ha sido convertida correctamente a **factor** y reconocer las categorías presentes en la base de datos.
+
+## 4.6 Colapsando una variable categórica en menos niveles
+
+Durante el análisis puede ser necesario **reducir el número de categorías de una variable**, agrupando algunos niveles en categorías más amplias. Esto permite simplificar la información y facilitar su posterior análisis.
+
+En nuestra base de datos, la variable `tipo_vivienda` presenta tres categorías: **Edificio, Otro y Tinshed**. Para este procedimiento se agruparán las categorías `Otro` y `Tinshed` en una nueva categoría denominada **No edificio**.
+
+```{r}
+data_dengue_5 <- data_dengue_5 |>
+  mutate(
+    tipo_vivienda_2 = case_when(
+      tipo_vivienda == "Edificio" ~ "Edificio",
+      tipo_vivienda %in% c("Otro", "Tinshed") ~ "No edificio",
+      TRUE ~ tipo_vivienda
+    )
+  )
+```
+
+Ahora se comprobarán las categorías de la nueva variable:
+
+```{r}
+data_dengue_5 |> count(tipo_vivienda_2)
+```
+
+De esta manera, la variable `tipo_vivienda` pasa de tener **tres categorías a dos**, conservando la información de la base de datos pero agrupándola de una forma más sencilla.
+
+## 4.7 Transformando valores a valores perdidos usando `na_if()` o `case_when()`
+
+Durante la inspección de los datos también es importante identificar posibles **valores perdidos o inválidos**. Para ello, se pueden utilizar funciones como `summary()` y `table()`, que permiten revisar la distribución de una variable y detectar valores que podrían requerir una revisión.
+
+En nuestra base de datos se revisará inicialmente la variable numérica **Edad**.
+
+```{r}
+summary(data_dengue_5$edad)
+```
+
+También se observará la frecuencia de cada edad:
+
+```{r}
+table(data_dengue_5$edad)
+```
+
+A partir de esta revisión, se comprobará si existen valores faltantes o valores que no correspondan con el rango de edades registrado en la base.
+
+```{r}
+sum(is.na(data_dengue_5$edad))
+```
+
+En este caso, **no se identifican valores `NA` en la variable Edad**, por lo que no es necesario transformar ningún valor a perdido.
+
+También se puede comprobar la presencia de valores perdidos en toda la base:
+
+```{r}
+colSums(is.na(data_dengue_5))
+```
+
+De esta manera, se verifica que la base de datos no presenta valores perdidos que deban ser transformados mediante `na_if()` o `case_when()`.
+
+**Importante:** A diferencia del ejemplo de artritis, en nuestra base de dengue no encontramos un valor claramente inválido como `-7` o `999`. Por eso **no debemos inventar una corrección**; aquí corresponde documentar la inspección y dejar los datos sin modificaciones.
+
+## 4.8 Transformando una variable numérica
+
+Durante el análisis estadístico puede ser necesario transformar una variable numérica a una escala diferente. En este caso, se utilizará la variable **edad** de la base de datos de dengue para observar su distribución y posteriormente aplicar una transformación logarítmica.
+
+Primero, se revisará el resumen estadístico de la variable:
+
+```{r}
+summary(data_dengue_5$edad)
+```
+
+Luego, se visualizará su distribución mediante un histograma:
+
+```{r}
+hist(data_dengue_5$edad)
+```
+
+A continuación, se creará una nueva variable aplicando una transformación logarítmica a la edad:
+
+```{r}
+data_dengue_6 <- data_dengue_5 |> 
+  mutate(log_edad = log(edad))
+```
+
+Para observar los primeros valores de la nueva variable:
+
+```{r}
+head(data_dengue_6$log_edad, 15)
+```
+
+Finalmente, se podrá visualizar la distribución de la variable transformada:
+
+```{r}
+data_dengue_6 |> 
+  ggplot(aes(x = log_edad)) +
+  geom_histogram(bins = 10) +
+  labs(y = "Frecuencia", x = "log(Edad)")
+```
+
+La transformación permite obtener una nueva representación de la variable numérica para facilitar su análisis y comparación con la distribución original.
+
+## 4.9 Transformando una variable numérica a binario
+
+En algunos análisis estadísticos puede ser útil transformar una variable numérica en una **variable categórica binaria**, es decir, una variable que tenga solamente dos categorías. Para este procedimiento se utilizará la variable `edad` de nuestra base de datos.
+
+En este caso, se dividirá la edad en dos grupos: **menores de 18 años** y **18 años o más**.
+
+```{r}
+data_dengue_7 <- data_dengue_6 |>
+  mutate(
+    edad_binaria = case_when(
+      edad < 18 ~ "< 18",
+      edad >= 18 ~ ">= 18",
+      TRUE ~ NA_character_
+    )
+  )
+```
+
+Para comprobar cómo quedaron distribuidas las dos categorías:
+
+```{r}
+table(data_dengue_7$edad_binaria, useNA = "ifany")
+```
+
+También podemos revisar la nueva variable junto con la edad original:
+
+```{r}
+data_dengue_7 |> 
+  select(edad, edad_binaria) |> 
+  head(15)
+```
+
+De esta manera, la variable numérica `edad` se transforma en una nueva variable categórica binaria, conservando la variable original para poder compararla posteriormente.
+
+## Conclusión
+
+En conclusión, durante esta práctica aprendimos a inspeccionar y manejar una base de datos utilizando RStudio. Trabajamos con la base de datos de dengue, revisando su estructura, variables y posibles datos faltantes. También realizamos modificaciones como cambiar nombres de variables, convertir variables a factores, agrupar categorías y transformar la variable edad. Estos procedimientos nos permitieron comprender mejor cómo preparar y organizar una base de datos antes de realizar un análisis estadístico.
