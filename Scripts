@@ -1,0 +1,12 @@
+ESTADÍSTICA DESCRIPTIVA: VISUALIZACIÓN DE DATOS
+La visualización de datos es un proceso que permite representar información mediante gráficos, diagramas y otros elementos visuales para facilitar su comprensión e interpretación. Dentro de la estadística descriptiva, esta herramienta es importante porque permite organizar grandes cantidades de datos y reconocer patrones, tendencias, diferencias y posibles valores atípicos.
+
+En RStudio, la visualización de datos se realiza mediante diferentes funciones y paquetes que permiten transformar los datos en representaciones gráficas. Uno de los paquetes más utilizados es ggplot2, que facilita la creación de gráficos personalizados y ordenados.
+1. Importación y preparación de datos
+Antes de realizar una visualización, es necesario importar y organizar los datos que serán analizados. En RStudio se pueden utilizar archivos de Excel, CSV y otros formatos.
+
+Algunas funciones utilizadas son:
+- read.csv(): permite importar archivos CSV.
+- head(): muestra las primeras filas de los datos.
+- str(): permite conocer la estructura de las variables.
+- summary(): presenta un resumen estadístico de los datos.
