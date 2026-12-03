@@ -1,0 +1,448 @@
+---
+Title: "grupo_09_pc2_2"
+Author: "Fernanda Lovon"
+Integrantes: 
+1. Franco Lobaton, Summy Zaray
+2. Lovon Ventura, Carla Fernanda
+3. Medrano Flores, Ruddy Isabel
+4. Pichihua Romero, Erick Efraín
+---
+
+# PC2-2 — Pruebas de Bondad de Ajuste y Métodos de Regresión
+
+# Introducción
+
+En este trabajo se realizará el análisis estadístico de una base de datos relacionada con casos de dengue utilizando RStudio. En esta práctica se aplicarán pruebas de bondad de ajuste y un método de regresión, con la finalidad de analizar los datos e interpretar los resultados obtenidos.
+
+Primero se cargarán los paquetes necesarios y se importará la base de datos del Grupo 9. Luego se aplicarán pruebas de bondad de ajuste para evaluar la distribución de las variables y comparar las frecuencias observadas con las esperadas. Finalmente, se desarrollará un método de regresión adecuado para las variables disponibles, interpretando sus resultados mediante los coeficientes estimados, el valor p y las medidas correspondientes al modelo.
+
+# 1. Los paquetes y el dataset para esta sesión
+
+Al igual que en las sesiones anteriores, se utilizarán diferentes paquetes de R para importar la base de datos y realizar los análisis estadísticos correspondientes.
+
+### Instalar los paquetes
+
+Si los paquetes ya fueron instalados anteriormente, no es necesario volver a ejecutar `install.packages()`.
+
+```{r}
+# install.packages("tidyverse")
+# install.packages("here")
+# install.packages("rio")
+```
+
+Cargamos los paquetes necesarios para la práctica:
+
+```{r}
+library(tidyverse)
+library(here)
+library(rio)
+```
+
+### Importar nuestra base de datos
+
+Como en las prácticas anteriores, utilizaremos la base de datos de dengue asignada al Grupo 9.
+
+```{r}
+data_dengue <- read.csv(
+  "/Users/fernanda/Downloads/BIOESTADISTICA/PRACTICA/2. PRACTICA PARA ESTUDIANTES/GRUPO 9 - dengue.csv"
+)
+```
+
+### Revisar nuestra base de datos
+
+Antes de realizar las pruebas estadísticas, revisaremos las dimensiones de la base, los nombres de las variables y sus tipos para reconocer la información disponible.
+
+```{r}
+dim(data_dengue)
+names(data_dengue)
+str(data_dengue)
+```
+
+También revisamos las frecuencias de la variable que registra el resultado del dengue:
+
+```{r}
+table(data_dengue$Resultado, useNA = "ifany")
+```
+
+## 1.1. Limpieza y preparación de los datos
+
+Antes de realizar los análisis, se revisarán los valores faltantes y los registros duplicados para conocer la calidad de la información disponible.
+
+```{r}
+# Revisar valores faltantes por variable
+colSums(is.na(data_dengue))
+
+# Revisar registros duplicados
+sum(duplicated(data_dengue))
+
+# Resumen general de las variables
+summary(data_dengue)
+```
+
+Estos procedimientos permiten identificar posibles problemas en la base de datos antes de realizar los análisis estadísticos. Los registros no se eliminarán automáticamente, ya que primero es necesario evaluar si los valores faltantes o duplicados afectan los análisis.
+
+## 1.2. Resumen descriptivo de las variables
+
+Se calcularán medidas descriptivas de la edad y frecuencias de algunas variables relacionadas con las pruebas diagnósticas.
+
+```{r}
+resumen_edad <- data.frame(
+  Estadistico = c(
+    "N válido",
+    "Media",
+    "Desviación estándar",
+    "Mediana",
+    "Mínimo",
+    "Máximo",
+    "Rango intercuartílico"
+  ),
+  Valor = c(
+    sum(!is.na(data_dengue$Edad)),
+    mean(data_dengue$Edad, na.rm = TRUE),
+    sd(data_dengue$Edad, na.rm = TRUE),
+    median(data_dengue$Edad, na.rm = TRUE),
+    min(data_dengue$Edad, na.rm = TRUE),
+    max(data_dengue$Edad, na.rm = TRUE),
+    IQR(data_dengue$Edad, na.rm = TRUE)
+  )
+)
+
+knitr::kable(
+  resumen_edad,
+  digits = 2,
+  caption = "Resumen descriptivo de la edad"
+)
+```
+
+A continuación, se revisarán las frecuencias de las variables categóricas:
+
+```{r}
+knitr::kable(
+  as.data.frame(table(data_dengue$NS1, useNA = "ifany")),
+  col.names = c("NS1", "Frecuencia"),
+  caption = "Frecuencia de la prueba NS1"
+)
+
+knitr::kable(
+  as.data.frame(table(data_dengue$IgG, useNA = "ifany")),
+  col.names = c("IgG", "Frecuencia"),
+  caption = "Frecuencia de la prueba IgG"
+)
+
+knitr::kable(
+  as.data.frame(table(data_dengue$IgM, useNA = "ifany")),
+  col.names = c("IgM", "Frecuencia"),
+  caption = "Frecuencia de la prueba IgM"
+)
+```
+
+# 2. Pruebas de bondad de ajuste
+
+Las pruebas de bondad de ajuste permiten evaluar si los datos observados se ajustan a una distribución teórica o si las frecuencias observadas difieren de las frecuencias esperadas. La prueba que se utiliza depende del tipo de variable y del objetivo del análisis.
+
+En esta práctica se evaluará la distribución de la variable Edad mediante la prueba de Shapiro-Wilk. Además, se aplicará la prueba chi-cuadrado de bondad de ajuste a la variable Resultado, siempre que se confirme que sus categorías corresponden a dos resultados válidos.
+
+## 2.1. Prueba de Shapiro-Wilk para la variable Edad
+
+La prueba de Shapiro-Wilk permite evaluar si los datos de una variable numérica son compatibles con una distribución normal. En nuestro caso, se utilizará la variable Edad de los participantes de la base de datos de dengue.
+
+Las hipótesis de la prueba son las siguientes:
+
+- **Hipótesis nula (H₀):** la variable Edad proviene de una distribución normal.
+
+- **Hipótesis alternativa (H₁):** la variable Edad no proviene de una distribución normal.
+
+Aplicamos la prueba mediante la función `shapiro.test()`:
+
+```{r}
+shapiro.test(na.omit(data_dengue$Edad))
+```
+
+Para interpretar el resultado utilizaremos un nivel de significación de 0,05. Si el valor p es menor que 0,05, se rechazará la hipótesis nula y se concluirá que existe evidencia estadística de que la edad no sigue una distribución normal. Si el valor p es igual o mayor que 0,05, no se rechazará la hipótesis nula, ya que no habrá evidencia suficiente para descartar la normalidad.
+
+La conclusión final se establecerá a partir del valor p obtenido al ejecutar el código en RStudio.
+
+## 2.2. Prueba chi-cuadrado de bondad de ajuste para Resultado
+
+La prueba chi-cuadrado de bondad de ajuste permite comparar las frecuencias observadas de una variable categórica con las frecuencias esperadas según una distribución teórica. En esta práctica se utilizará la variable Resultado, que identifica los resultados registrados para los participantes de la base de dengue.
+
+Primero obtenemos las frecuencias observadas:
+
+```{r}
+frecuencias_resultado <- table(data_dengue$Resultado)
+frecuencias_resultado
+```
+
+Para aplicar esta prueba se debe definir una distribución esperada con fundamento. Si utilizamos proporciones iguales de 50 % y 50 %, estas se considerarán únicamente un supuesto de referencia para el ejercicio y no una prevalencia real de dengue.
+
+Las hipótesis para esta comparación son:
+
+- **Hipótesis nula (H₀):** las frecuencias observadas son compatibles con las proporciones esperadas definidas.
+
+- **Hipótesis alternativa (H₁):** las frecuencias observadas difieren de las proporciones esperadas definidas.
+
+Si la base presenta exactamente dos categorías válidas y se decide utilizar el supuesto de proporciones iguales, la prueba se ejecutará de la siguiente manera:
+
+```{r}
+chisq.test(
+  x = as.numeric(frecuencias_resultado),
+  p = c(0.5, 0.5)
+)
+```
+
+Si el valor p es menor que 0,05, se rechazará la hipótesis nula y se concluirá que existe una diferencia estadísticamente significativa entre las frecuencias observadas y las esperadas. Si el valor p es igual o mayor que 0,05, no se rechazará la hipótesis nula.
+
+# 3. Método de regresión
+
+La regresión permite evaluar la asociación entre una variable dependiente y una variable predictora. En esta práctica utilizaremos la regresión lineal simple, siguiendo el procedimiento desarrollado en el Script 09. Este método permite estimar la relación entre una variable numérica y un predictor. En nuestro caso, analizaremos la edad de los participantes según el resultado registrado para dengue.
+
+## 3.1. El problema en este ejercicio
+
+La variable dependiente será **Edad**, mientras que la variable predictora será **Resultado**. De esta manera, evaluaremos si existe una diferencia en la edad promedio entre los participantes con resultado positivo y negativo.
+
+Primero revisaremos las categorías y resumiremos la edad en cada grupo.
+
+```{r}
+table(data_dengue$Resultado, useNA = "ifany")
+
+data_dengue |>
+  filter(!is.na(Resultado), !is.na(Edad)) |>
+  group_by(Resultado) |>
+  summarise(
+    n = n(),
+    promedio_edad = mean(Edad),
+    desviacion_estandar = sd(Edad),
+    .groups = "drop"
+  )
+```
+
+## 3.2. Visualización de los datos
+
+Antes de ajustar el modelo, es importante observar cómo se distribuye la edad en los grupos de resultado. Para ello, utilizaremos un diagrama de cajas que permitirá comparar visualmente las edades.
+
+```{r}
+data_dengue |>
+  filter(!is.na(Resultado), !is.na(Edad)) |>
+  ggplot(aes(x = Resultado, y = Edad)) +
+  geom_boxplot() +
+  labs(
+    title = "Edad según resultado de dengue",
+    x = "Resultado",
+    y = "Edad (años)"
+  )
+```
+
+## 3.3. Ajuste del modelo de regresión lineal
+
+La regresión lineal simple permite estimar una ecuación que describe la relación entre una variable dependiente y un predictor. En este caso, la edad es el desenlace numérico y el resultado de dengue es el predictor categórico.
+
+Para ajustar el modelo utilizaremos la función `lm()` de RStudio.
+
+```{r}
+modelo_edad <- lm(
+  Edad ~ factor(Resultado),
+  data = data_dengue
+)
+
+summary(modelo_edad)
+```
+
+La ecuación general del modelo es:
+
+\[Y = \\beta_0 + \\beta_1 X + \\varepsilon\]
+
+En este análisis, (Y) representa la edad, (\\beta_0) es la edad promedio del grupo de referencia, (\\beta_1) representa la diferencia promedio de edad entre la categoría comparada y el grupo de referencia, y (\\varepsilon) representa la variabilidad que no explica el modelo.
+
+## 3.4. Representación del modelo
+
+Para visualizar el ajuste, construiremos un gráfico de las edades observadas y mostraremos las medias estimadas para cada grupo.
+
+```{r}
+data_dengue |>
+  filter(!is.na(Resultado), !is.na(Edad)) |>
+  ggplot(aes(x = factor(Resultado), y = Edad)) +
+  geom_jitter(width = 0.15, alpha = 0.4) +
+  stat_summary(
+    fun = mean,
+    geom = "point",
+    size = 4
+  ) +
+  labs(
+    title = "Edad observada y promedio según resultado de dengue",
+    x = "Resultado",
+    y = "Edad (años)"
+  )
+```
+
+## 3.5. Interpretación de los resultados
+
+Para interpretar el modelo revisaremos la tabla de coeficientes que aparece al ejecutar `summary(modelo_edad)`. La columna `Estimate` presenta las estimaciones de los coeficientes. El intercepto representa la edad promedio del grupo de referencia, mientras que el coeficiente de la categoría comparada indica cuánto difiere su edad promedio respecto al grupo de referencia.
+
+El valor p del coeficiente de `factor(Resultado)` permite evaluar la hipótesis de que la diferencia promedio de edad entre los grupos es igual a cero. Si el valor p es menor que 0,05, se considerará que existe evidencia estadística de una diferencia en la edad promedio. Si el valor p es igual o mayor que 0,05, no se contará con evidencia suficiente para afirmar que existe una diferencia estadísticamente significativa.
+
+El valor de (R\^2) indica la proporción de la variabilidad de la edad que explica el modelo a partir del resultado de dengue. Un valor más alto indica que el modelo explica una mayor proporción de la variación observada; sin embargo, debe interpretarse considerando que solo se está utilizando un predictor.
+
+La conclusión definitiva se redactará a partir de los coeficientes, el valor p y el (R\^2) obtenidos en RStudio, sin anticipar resultados antes de ejecutar el análisis.
+
+# 4. Regresión logística binaria
+
+La regresión logística binaria permite estudiar la relación entre una variable dependiente categórica con dos resultados posibles y una o más variables predictoras. En este análisis se busca evaluar si la edad se relaciona con la probabilidad de presentar un resultado positivo de dengue.
+
+Antes de construir el modelo, revisaremos cómo están registradas las categorías de la variable Resultado.
+
+```{r}
+unique(data_dengue$Resultado)
+table(data_dengue$Resultado, useNA = "ifany")
+```
+
+## 4.1. Preparación de los datos y planteamiento de las hipótesis
+
+Para realizar la regresión logística, se necesita codificar la variable Resultado con dos valores: 0 y 1. El siguiente código identifica las categorías que aparecen en la base de datos y las codifica automáticamente.
+
+```{r}
+data_logistica <- data_dengue |>
+  filter(!is.na(Resultado), !is.na(Edad)) |>
+  mutate(
+    resultado_original = trimws(as.character(Resultado))
+  )
+
+# Revisar las categorías disponibles
+categorias <- sort(unique(data_logistica$resultado_original))
+categorias
+
+# Verificar que existan exactamente dos categorías
+if (length(categorias) != 2) {
+  stop("La variable Resultado debe tener exactamente dos categorías.")
+}
+
+# Codificar las categorías como 0 y 1
+data_logistica <- data_logistica |>
+  mutate(
+    resultado_binario = as.integer(
+      factor(resultado_original, levels = categorias)
+    ) - 1
+  )
+
+# Comprobar la codificación
+table(
+  data_logistica$resultado_original,
+  data_logistica$resultado_binario
+)
+```
+
+La tabla cruzada permite identificar qué categoría corresponde a 0 y cuál corresponde a 1.
+
+Las hipótesis del análisis son:
+
+- **Hipótesis nula (H₀):** la edad no se relaciona significativamente con las probabilidades del resultado codificado como 1.
+
+- **Hipótesis alternativa (H₁):** la edad se relaciona significativamente con las probabilidades del resultado codificado como 1.
+
+## 4.2. Ajuste del modelo logístico
+
+Se utilizará la función `glm()` con la familia binomial para estimar la relación entre la edad y el resultado de dengue.
+
+```{r}
+modelo_logistico <- glm(
+  resultado_binario ~ Edad,
+  data = data_logistica,
+  family = binomial
+)
+
+summary(modelo_logistico)
+```
+
+## 4.3. Odds ratios e intervalos de confianza
+
+Los coeficientes de la regresión logística se expresan en logaritmos de odds. Para facilitar su interpretación, se calcularán los odds ratios mediante la función exponencial. También se estimarán intervalos de confianza del 95 %.
+
+```{r}
+# Calcular los odds ratios
+odds_ratios <- exp(coef(modelo_logistico))
+
+# Calcular los intervalos de confianza del 95 %
+intervalos_confianza <- exp(
+  confint.default(modelo_logistico)
+)
+
+# Crear una tabla con los resultados
+tabla_odds <- data.frame(
+  Variable = names(odds_ratios),
+  Odds_Ratio = as.numeric(odds_ratios),
+  IC_95_inferior = intervalos_confianza[, 1],
+  IC_95_superior = intervalos_confianza[, 2]
+)
+
+knitr::kable(
+  tabla_odds,
+  digits = 3,
+  caption = "Odds ratios e intervalos de confianza del 95 %"
+)
+```
+
+El odds ratio correspondiente a la edad representa el cambio multiplicativo en las odds de obtener el resultado codificado como 1 por cada año adicional de edad. Si el odds ratio es mayor que 1, las odds aumentan; si es menor que 1, disminuyen.
+
+La interpretación debe considerar el intervalo de confianza y el valor p. Si el intervalo de confianza incluye el valor 1, no existe evidencia estadística suficiente de una asociación al nivel aproximado del 5 %.
+
+## 4.4. Evaluación global del modelo
+
+Para comparar el modelo logístico con un modelo sin predictor, se utilizará una prueba de razón de verosimilitudes.
+
+```{r}
+modelo_nulo <- glm(
+  resultado_binario ~ 1,
+  data = data_logistica,
+  family = binomial
+)
+
+anova(
+  modelo_nulo,
+  modelo_logistico,
+  test = "Chisq"
+)
+```
+
+Si el valor p de esta prueba es menor que 0,05, se considerará que el modelo con edad mejora significativamente el ajuste respecto al modelo sin predictor. Si el valor p es igual o mayor que 0,05, no se encontrará evidencia suficiente para afirmar que añadir la edad mejora el ajuste.
+
+Este análisis evalúa la asociación estadística y no demuestra que la edad sea la causa de un resultado positivo.
+
+# 5. Análisis de correlación
+
+El análisis de correlación permite evaluar si existe una asociación entre dos variables. En este caso, se analizará la relación entre la edad de los participantes y el resultado registrado para dengue, utilizando el coeficiente de correlación de Spearman.
+
+## 5.1. Hipótesis
+
+- **Hipótesis nula (H₀):** no existe una asociación monotónica entre la edad y el resultado de dengue.
+
+- **Hipótesis alternativa (H₁):** existe una asociación monotónica entre la edad y el resultado de dengue.
+
+## 5.2. Aplicación de la prueba
+
+Se utilizará la función `cor.test()` para calcular el coeficiente de correlación y su valor p.
+
+```{r}
+correlacion_spearman <- cor.test(
+  data_logistica$Edad,
+  data_logistica$resultado_binario,
+  method = "spearman",
+  exact = FALSE
+)
+
+correlacion_spearman
+```
+
+## 5.3. Interpretación
+
+El coeficiente de Spearman permite conocer la dirección y la intensidad de la asociación entre las variables. Un coeficiente positivo indica una asociación directa, mientras que uno negativo indica una asociación inversa. Un valor cercano a cero indica una asociación monotónica débil.
+
+Para interpretar la significación estadística se utilizará un nivel de 0,05. Si el valor p es menor que 0,05, se rechazará la hipótesis nula. Si es igual o mayor que 0,05, no se contará con evidencia suficiente para rechazarla.
+
+La conclusión se redactará de acuerdo con el coeficiente y el valor p obtenidos en RStudio.
+
+# Conclusión
+
+En esta práctica se revisó la base de datos de dengue del Grupo 9 y se aplicaron procedimientos descriptivos e inferenciales. La prueba de Shapiro-Wilk permitió evaluar la normalidad de la edad, mientras que la prueba chi-cuadrado permitió comparar las frecuencias observadas con una distribución teórica previamente definida.
+
+Además, se ajustó un modelo de regresión lineal para estudiar la diferencia promedio de edad según el resultado de dengue. También se incorporó un modelo de regresión logística binaria para evaluar la asociación entre la edad y la probabilidad de obtener un resultado positivo.
+
+La interpretación final de los modelos debe realizarse con los coeficientes, los valores p, los intervalos de confianza y las demás medidas obtenidas al ejecutar el código en RStudio. Los resultados deben interpretarse considerando las características de la base de datos y recordando que una asociación estadística no demuestra causalidad.

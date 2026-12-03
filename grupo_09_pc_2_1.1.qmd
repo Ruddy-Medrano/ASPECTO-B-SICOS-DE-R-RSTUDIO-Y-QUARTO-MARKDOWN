@@ -1,0 +1,686 @@
+---
+Title: "Grupo_09_pc2_2_1.1"
+Author: "Fernanda Lovon"
+Integrantes: 
+1. Franco Lobaton, Summy Zaray
+2. Lovon Ventura, Carla Fernanda
+3. Medrano Flores, Ruddy Isabel
+4. Pichihua Romero, Erick Efraín
+---
+
+# PC2 - SEMANA 5 — ESTADÍSTICA DESCRIPTIVA: VISUALIZACIÓN DE DATOS
+
+## Introducción
+
+La visualización de datos permite representar la información de una base de datos mediante gráficos, facilitando la identificación de patrones, distribuciones y diferencias entre los participantes.
+
+En esta sesión trabajaremos con nuestra base de datos **dengue**, conformada por 1000 participantes. Utilizaremos diferentes tipos de gráficos de acuerdo con el tipo de variable, siguiendo los procedimientos trabajados en clase con el paquete `ggplot2`.
+
+Primero prepararemos nuestra base de datos y revisaremos la estructura de sus variables. Posteriormente, elaboraremos gráficos para visualizar variables categóricas, variables numéricas y la relación entre diferentes tipos de variables.
+
+------------------------------------------------------------------------
+
+# Importación de la base de datos
+
+Para esta sesión utilizaremos la base de datos **dengue.csv**, que contiene información de 1000 participantes.
+
+Importaremos la base de datos a R para poder utilizar sus variables en la elaboración de los gráficos descriptivos.
+
+```{r}
+dengue <- read.csv("/Users/fernanda/Downloads/BIOESTADISTICA/PRACTICA/2. PRACTICA PARA ESTUDIANTES/GRUPO 9 - dengue.csv")
+```
+
+Una vez importada la base, podemos revisar su estructura para conocer el tipo de cada variable.
+
+```{r}
+str(dengue)
+```
+
+La función `str()` permite observar la estructura de la base de datos, incluyendo el número de variables, sus nombres y el tipo de dato almacenado en cada una.
+
+En nuestra base, **Edad** corresponde a una variable numérica, mientras que variables como **Genero, NS1, IgG, IgM, Zona, Tipo_Zona, Tipo_Vivienda, Distrito y Resultado** corresponden a variables categóricas.
+
+------------------------------------------------------------------------
+
+# Instalación y carga de los paquetes
+
+Para realizar los gráficos utilizaremos los paquetes empleados en el Script de la Semana 5. El paquete principal es **`tidyverse`**, que incluye `ggplot2`, utilizado para construir los gráficos. También utilizaremos `forcats` para trabajar con variables categóricas y los demás paquetes utilizados en el Script para los procedimientos posteriores.
+
+Primero instalamos los paquetes:
+
+```{r}
+install.packages(c("tidyverse", "rio", "here", "gridExtra", "GGally", "forcats"))
+```
+
+Luego cargamos los paquetes:
+
+```{r}
+library(tidyverse)
+library(rio)
+library(here)
+library(gridExtra)
+library(GGally)
+library(forcats)
+```
+
+El paquete `tidyverse` nos permitirá utilizar `ggplot2` para la elaboración de los gráficos. `forcats` nos permitirá trabajar con variables categóricas y ordenar sus categorías cuando sea necesario.
+
+------------------------------------------------------------------------
+
+# Preparación de las variables categóricas
+
+En el Script de la Semana 5 se indica que las variables categóricas que están almacenadas como caracteres deben convertirse a **factores**, ya que este es el tipo de dato utilizado en R para trabajar con variables categóricas.
+
+En nuestra base de datos tenemos varias variables categóricas, por lo que realizaremos esta conversión antes de elaborar los gráficos.
+
+```{r}
+dengue <- dengue |> 
+  mutate_if(is.character, as.factor)
+```
+
+Después podemos comprobar nuevamente la estructura de la base:
+
+```{r}
+str(dengue)
+```
+
+Con esto, las variables categóricas de nuestra base quedan preparadas para ser utilizadas en los gráficos.
+
+------------------------------------------------------------------------
+
+# 1. Visualizando datos categóricos
+
+Los **gráficos de barras** son adecuados para representar la frecuencia de las categorías de una variable categórica.
+
+En nuestra base de datos utilizaremos la variable **Resultado**, ya que permite identificar a los participantes con resultado positivo o negativo para dengue.
+
+## Gráfico de barras del resultado de dengue
+
+Primero realizamos el gráfico de barras básico, siguiendo el procedimiento del Script:
+
+```{r}
+dengue |> 
+  ggplot(aes(x = Resultado)) +
+  geom_bar()
+```
+
+### ¿Qué estamos haciendo?
+
+En este código:
+
+- `dengue` indica la base de datos que utilizaremos.
+
+- `|>` conecta nuestra base de datos con la función `ggplot()`.
+
+- `aes(x = Resultado)` indica que la variable `Resultado` se colocará en el eje X.
+
+- `geom_bar()` genera las barras y cuenta automáticamente cuántos participantes pertenecen a cada categoría.
+
+Por lo tanto, este gráfico nos permite observar la **frecuencia de participantes según su resultado de dengue**.
+
+------------------------------------------------------------------------
+
+## Ordenando las categorías del gráfico
+
+El Script utiliza la función `fct_infreq()` de `forcats` para ordenar las categorías según su frecuencia. Aplicaremos el mismo procedimiento a nuestra variable `Resultado`.
+
+```{r}
+dengue |> 
+  ggplot(aes(x = fct_infreq(Resultado))) +
+  geom_bar()
+```
+
+La función `fct_infreq()` ordena las categorías de acuerdo con su frecuencia, colocando primero la categoría que presenta mayor número de participantes.
+
+------------------------------------------------------------------------
+
+## Agregando nombres a los ejes
+
+Para que el gráfico sea más fácil de interpretar, utilizaremos la función `labs()` para colocar nombres descriptivos en los ejes.
+
+```{r}
+dengue |> 
+  ggplot(aes(x = fct_infreq(Resultado))) +
+  geom_bar() +
+  labs(
+    y = "Frecuencia",
+    x = "Resultado de dengue"
+  )
+```
+
+### ¿Qué hace `labs()`?
+
+La función `labs()` permite modificar los textos que aparecen en el gráfico:
+
+- `x = "Resultado de dengue"` coloca el nombre del eje X.
+
+- `y = "Frecuencia"` coloca el nombre del eje Y.
+
+### Interpretación
+
+El gráfico permite observar la frecuencia de los participantes según su resultado de dengue.
+
+En nuestra base de datos, **533 participantes presentan resultado positivo para dengue y 467 presentan resultado negativo**. Por lo tanto, la categoría de resultado positivo presenta una frecuencia ligeramente mayor.
+
+------------------------------------------------------------------------
+
+## Gráfico de barras utilizando proporciones
+
+El Script también muestra que los gráficos de barras pueden utilizarse para representar **proporciones** en lugar de frecuencias.
+
+Para nuestra variable `Resultado`, podemos representar qué proporción de los participantes corresponde a cada categoría.
+
+```{r}
+dengue |> 
+  ggplot(aes(
+    x = Resultado,
+    y = after_stat(count) / sum(after_stat(count))
+  )) +
+  geom_bar() +
+  labs(
+    y = "Proporción",
+    x = "Resultado de dengue"
+  )
+```
+
+### ¿Qué estamos calculando?
+
+En este caso, en lugar de mostrar directamente el número de participantes, calculamos la proporción que representa cada categoría respecto al total.
+
+En nuestra base:
+
+- **Dengue positivo:** 533/1000 = **0.533**, equivalente a **53.3 %**.
+
+- **Dengue negativo:** 467/1000 = **0.467**, equivalente a **46.7 %**.
+
+### Interpretación
+
+El gráfico permite observar que el **53.3 % de los participantes presenta resultado positivo para dengue**, mientras que el **46.7 % presenta resultado negativo**.
+
+De esta manera, podemos representar la misma información mediante frecuencias o mediante proporciones, dependiendo de lo que queramos comunicar.
+
+# 2. Visualizando datos numéricos
+
+Las variables numéricas pueden representarse mediante diferentes tipos de gráficos. En el Script se utilizan principalmente **histogramas** para visualizar la distribución de los datos y **boxplots** para observar su distribución y dispersión.
+
+En nuestra base de datos utilizaremos la variable **Edad** para realizar estos procedimientos.
+
+## 2.1. Visualización con histogramas
+
+Los histogramas permiten observar cómo se distribuyen los valores de una variable numérica. En este caso, utilizaremos `Edad`.
+
+### Histograma de la edad
+
+Primero realizamos un histograma básico:
+
+```{r}
+dengue |> 
+  ggplot(aes(x = Edad)) +
+  geom_histogram() +
+  labs(
+    y = "Frecuencia",
+    x = "Edad (años)"
+  )
+```
+
+### ¿Qué estamos haciendo?
+
+En este código:
+
+- `dengue` → indica la base de datos que utilizaremos.
+
+- `aes(x = Edad)` → coloca la variable `Edad` en el eje X.
+
+- `geom_histogram()` → genera el histograma y agrupa los valores de edad en intervalos.
+
+- `labs()` → permite colocar nombres descriptivos en los ejes.
+
+El eje X representa la **edad en años**, mientras que el eje Y representa la **frecuencia de participantes**.
+
+### Interpretación
+
+El histograma permite observar cómo se distribuyen las edades de los participantes de nuestra base.
+
+En `dengue`, las edades se encuentran entre **8 y 65 años**, por lo que el gráfico permite identificar visualmente los intervalos de edad en los que se concentra una mayor cantidad de participantes.
+
+## Histograma utilizando proporciones
+
+El Script también muestra que un histograma puede representar la **densidad** en lugar de los conteos. En este caso, el eje Y representa la densidad de los valores.
+
+```{r}
+dengue |> 
+  ggplot(aes(x = Edad)) +
+  geom_histogram(aes(y = after_stat(density))) +
+  labs(
+    y = "Densidad",
+    x = "Edad (años)"
+  )
+```
+
+### ¿Qué estamos haciendo?
+
+En este caso agregamos:
+
+`aes(y = after_stat(density))`
+
+Esto hace que el histograma ya no muestre directamente el número de participantes en cada intervalo, sino la **densidad** de los valores.
+
+La densidad permite representar la distribución de los datos de una manera estandarizada, de modo que el área total del histograma corresponde a 1.
+
+### Interpretación
+
+Este gráfico permite observar la forma de la distribución de las edades independientemente del número absoluto de participantes en cada intervalo.
+
+------------------------------------------------------------------------
+
+## Modificando el número de intervalos
+
+El Script muestra que podemos modificar la cantidad de intervalos del histograma utilizando el argumento `bins` dentro de `geom_histogram()`.
+
+En nuestra base utilizaremos **10 intervalos**:
+
+```{r}
+dengue |> 
+  ggplot(aes(x = Edad)) +
+  geom_histogram(bins = 10) +
+  labs(
+    y = "Frecuencia",
+    x = "Edad (años)"
+  )
+```
+
+### ¿Qué hace `bins = 10`?
+
+El argumento `bins` indica en cuántos intervalos se dividirán los datos para construir el histograma.
+
+En este caso:
+
+`bins = 10`
+
+indica que las edades serán agrupadas en **10 intervalos**.
+
+Esto permite modificar la apariencia del gráfico y observar la distribución de la edad con un número definido de grupos.
+
+------------------------------------------------------------------------
+
+## 2.2. Visualización con boxplot
+
+El Script también utiliza los **boxplots o gráficos de cajas y bigotes** para representar la distribución de una variable numérica.
+
+En nuestra base utilizaremos nuevamente la variable `Edad`.
+
+```{r}
+dengue |> 
+  ggplot(aes(y = Edad)) +
+  geom_boxplot() +
+  labs(
+    y = "Edad (años)"
+  )
+```
+
+### ¿Qué estamos haciendo?
+
+- `aes(y = Edad)` → indica que `Edad` será la variable representada.
+
+- `geom_boxplot()` → genera el gráfico de cajas y bigotes.
+
+- `labs()` → permite colocar el nombre del eje.
+
+El boxplot permite observar la **distribución, dispersión, posición central y posibles valores alejados** de la variable numérica.
+
+### Interpretación
+
+El boxplot permite resumir visualmente la distribución de las edades de los participantes.
+
+A diferencia del histograma, que muestra la frecuencia de los valores agrupados en intervalos, el boxplot permite observar de manera más resumida la posición central y la dispersión de las edades, además de identificar posibles valores alejados.
+
+# 3. Visualizando datos categóricos versus categóricos
+
+Cuando tenemos **dos variables categóricas**, podemos utilizar gráficos de barras para observar cómo se distribuyen las categorías de una variable dentro de las categorías de la otra.
+
+En nuestra base utilizaremos:
+
+- **`Resultado`** → resultado de dengue: positivo o negativo.
+
+- **`IgM`** → resultado de IgM: positivo o negativo.
+
+Estas dos variables son categóricas, por lo que podemos utilizarlas para observar su distribución conjunta.
+
+## Gráfico de barras agrupadas
+
+Primero realizaremos un gráfico de barras agrupadas para comparar los resultados de `IgM` dentro de cada categoría de `Resultado`.
+
+```{r}
+dengue |> 
+  ggplot(aes(x = Resultado, fill = IgM)) +
+  geom_bar(position = "dodge") +
+  labs(
+    y = "Frecuencia",
+    x = "Resultado de dengue",
+    fill = "IgM"
+  )
+```
+
+### ¿Qué estamos haciendo?
+
+- `aes(x = Resultado)` → coloca el resultado de dengue en el eje X.
+
+- `fill = IgM` → utiliza las categorías de IgM para diferenciar las barras.
+
+- `geom_bar()` → genera las barras según la frecuencia de los participantes.
+
+- `position = "dodge"` → coloca las barras una al lado de la otra para poder compararlas.
+
+- `labs()` → permite colocar nombres más claros a los ejes y a la leyenda.
+
+### ¿Qué podemos observar?
+
+El gráfico nos permite comparar la cantidad de participantes con **IgM positiva y negativa** dentro de cada grupo de `Resultado`.
+
+En nuestra base:
+
+- Entre los participantes con **dengue negativo**, hay **216 con IgM positiva** y **251 con IgM negativa**.
+
+- Entre los participantes con **dengue positivo**, hay **259 con IgM positiva** y **274 con IgM negativa**.
+
+Por lo tanto, el gráfico permite observar visualmente cómo se distribuye la IgM según el resultado de dengue.
+
+## Gráfico de barras utilizando proporciones
+
+Además de comparar las frecuencias, podemos representar las categorías utilizando **proporciones**. Esto permite comparar la distribución de `IgM` dentro de cada categoría de `Resultado`.
+
+```{r}
+dengue |> 
+  ggplot(aes(x = Resultado, fill = IgM)) +
+  geom_bar(position = "fill") +
+  labs(
+    y = "Proporción",
+    x = "Resultado de dengue",
+    fill = "IgM"
+  )
+```
+
+### ¿Qué estamos haciendo?
+
+En este caso utilizamos:
+
+`position = "fill"`
+
+En lugar de mostrar el número de participantes, las barras se expresan como proporciones. Cada barra representa el **100 % de los participantes** dentro de cada categoría de `Resultado`.
+
+Esto facilita comparar qué proporción de participantes tiene IgM positiva o negativa dentro de los grupos de dengue positivo y dengue negativo.
+
+### Interpretación
+
+En el grupo con **dengue negativo**, 216 de 467 participantes presentan IgM positiva, lo que corresponde aproximadamente al **46.3 %**.
+
+En el grupo con **dengue positivo**, 259 de 533 participantes presentan IgM positiva, lo que corresponde aproximadamente al **48.6 %**.
+
+Por lo tanto, las proporciones de IgM positiva son relativamente similares entre ambos grupos.
+
+# 4. Visualizando datos numéricos versus categóricos
+
+En este caso tenemos una **variable numérica** y una **variable categórica**.
+
+Para nuestra base utilizaremos:
+
+- **`Edad`** → variable numérica.
+
+- **`Resultado`** → variable categórica con las categorías dengue positivo y dengue negativo.
+
+Esto nos permitirá observar cómo se distribuye la edad según el resultado de dengue.
+
+## Gráfico de medias de edad según resultado de dengue
+
+Primero podemos representar la **media de edad** para cada categoría de `Resultado`.
+
+```{r}
+dengue |> 
+  ggplot(aes(x = Resultado, y = Edad)) +
+  stat_summary(fun = mean, geom = "bar") +
+  labs(
+    y = "Edad promedio (años)",
+    x = "Resultado de dengue"
+  )
+```
+
+### ¿Qué estamos haciendo?
+
+- `x = Resultado` → coloca las categorías de dengue en el eje X.
+
+- `y = Edad` → utiliza la edad como variable numérica.
+
+- `stat_summary(fun = mean, geom = "bar")` → calcula la media de edad de cada grupo y la representa mediante barras.
+
+- `labs()` → coloca nombres descriptivos en los ejes.
+
+### ¿Para qué sirve?
+
+Este gráfico permite comparar la **edad promedio** entre los participantes con resultado positivo y negativo para dengue.
+
+## Agregando barras de error
+
+Además de mostrar la media, podemos agregar barras de error para representar la variabilidad alrededor de la media.
+
+```{r}
+dengue |> 
+  ggplot(aes(x = Resultado, y = Edad)) +
+  stat_summary(fun = mean, geom = "bar") +
+  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.2) +
+  labs(
+    y = "Edad promedio (años)",
+    x = "Resultado de dengue"
+  )
+```
+
+### ¿Qué estamos haciendo?
+
+La segunda función `stat_summary()` agrega las barras de error:
+
+`fun.data = mean_se`
+
+Esto utiliza la **media y su error estándar** para representar la variabilidad de la estimación de la media.
+
+El argumento:
+
+`width = 0.2`
+
+controla el ancho horizontal de las barras de error.
+
+### Interpretación
+
+Este gráfico permite comparar las edades promedio de los participantes según su resultado de dengue y observar también el error estándar asociado a cada media.
+
+## Boxplot de edad según resultado de dengue
+
+Otra forma de comparar una variable numérica entre categorías es mediante un **boxplot**.
+
+```{r}
+dengue |> 
+  ggplot(aes(x = Resultado, y = Edad)) +
+  geom_boxplot() +
+  labs(
+    y = "Edad (años)",
+    x = "Resultado de dengue"
+  )
+```
+
+### ¿Qué estamos haciendo?
+
+En este gráfico:
+
+- `x = Resultado` → divide a los participantes según el resultado de dengue.
+
+- `y = Edad` → representa la edad.
+
+- `geom_boxplot()` → genera un boxplot para cada categoría.
+
+### ¿Para qué sirve?
+
+Este gráfico permite comparar la distribución de la edad entre los participantes con dengue positivo y dengue negativo.
+
+También permite observar la **mediana, dispersión y posibles valores alejados** dentro de cada grupo.
+
+### Interpretación
+
+El boxplot permite observar si la distribución de las edades es similar o diferente entre los participantes con resultado positivo y negativo para dengue.
+
+## Histogramas de edad según resultado de dengue
+
+Finalmente, podemos observar la distribución de `Edad` separando los participantes según `Resultado`.
+
+```{r}
+dengue |> 
+  ggplot(aes(x = Edad)) +
+  geom_histogram(bins = 10) +
+  facet_wrap(~Resultado) +
+  labs(
+    y = "Frecuencia",
+    x = "Edad (años)"
+  )
+```
+
+### ¿Qué estamos haciendo?
+
+- `geom_histogram(bins = 10)` → genera el histograma de edades utilizando 10 intervalos.
+
+- `facet_wrap(~Resultado)` → divide el gráfico en paneles según el resultado de dengue.
+
+- De esta manera podemos observar por separado la distribución de edad de los participantes con dengue positivo y dengue negativo.
+
+### Interpretación
+
+Los histogramas permiten comparar visualmente cómo se distribuyen las edades dentro de cada grupo de resultado.
+
+Esto facilita identificar si ambos grupos presentan una distribución de edades parecida o si existen diferencias en los intervalos donde se concentra la mayor cantidad de participantes.
+
+# 5. Visualizando datos numéricos versus numéricos
+
+La visualización de dos variables numéricas permite observar si existe algún patrón o relación entre ellas. En el Script se utiliza principalmente el **gráfico de dispersión**, la línea de tendencia y `ggpairs`.
+
+En nuestra base de datos `dengue`, la única variable numérica disponible es **`Edad`**. Por lo tanto, no contamos con una segunda variable numérica que permita realizar correctamente este procedimiento.
+
+## Evaluación de las variables disponibles
+
+Podemos comprobar los tipos de variables de nuestra base mediante:
+
+```{r}
+str(dengue)
+```
+
+Al revisar la estructura de la base, observamos que **`Edad`** es la única variable numérica. Las demás variables corresponden a categorías.
+
+Por ejemplo:
+
+- `Edad` → numérica.
+
+- `Genero` → categórica.
+
+- `NS1` → categórica.
+
+- `IgG` → categórica.
+
+- `IgM` → categórica.
+
+- `Zona` → categórica.
+
+- `Tipo_Zona` → categórica.
+
+- `Tipo_Vivienda` → categórica.
+
+- `Distrito` → categórica.
+
+- `Resultado` → categórica.
+
+## Gráfico de dispersión
+
+Para realizar un gráfico de dispersión se necesitan **dos variables numéricas**, una para cada eje.
+
+El procedimiento del Script sería conceptualmente:
+
+```{r}
+ggplot(dengue, aes(x = variable_numerica_1, y = variable_numerica_2)) +
+  geom_point()
+```
+
+Sin embargo, **no lo ejecutaremos con nuestra base**, porque no existe una segunda variable numérica disponible.
+
+Realizarlo utilizando una variable categórica como si fuera numérica no representaría correctamente el procedimiento trabajado en el Script.
+
+## Evaluación del procedimiento
+
+De la misma manera, los procedimientos posteriores del Script, como agregar una línea de tendencia mediante `geom_smooth()` o utilizar `ggpairs()`, requieren disponer de variables numéricas que puedan compararse entre sí.
+
+Por esta razón, **no realizaremos estos gráficos con la base `dengue`**, ya que hacerlo implicaría transformar o inventar una variable que originalmente no es numérica.
+
+### Interpretación
+
+El Punto 5 **no puede desarrollarse directamente con nuestra base de datos**, debido a que solamente contamos con una variable numérica (`Edad`). Para realizar correctamente la visualización de una variable numérica versus otra numérica sería necesario contar con al menos **dos variables numéricas**.
+
+# 6. Exportando figuras
+
+Una vez elaborados los gráficos, podemos guardarlos como archivos de imagen para utilizarlos posteriormente en nuestro informe o presentación.
+
+Para realizar esto utilizaremos la función **`ggsave()`**, que permite guardar un gráfico generado con `ggplot2`.
+
+## Guardando un gráfico
+
+Primero podemos crear nuevamente uno de los gráficos realizados anteriormente y almacenarlo en un objeto llamado `grafico_resultado`.
+
+```{r}
+grafico_resultado <- dengue |> 
+  ggplot(aes(x = Resultado, fill = IgM)) +
+  geom_bar(position = "dodge") +
+  labs(
+    y = "Frecuencia",
+    x = "Resultado de dengue",
+    fill = "IgM"
+  )
+```
+
+### ¿Qué estamos haciendo?
+
+En este caso, en lugar de mostrar directamente el gráfico, lo guardamos dentro del objeto `grafico_resultado`.
+
+Esto nos permite utilizar posteriormente ese objeto para exportar el gráfico como un archivo.
+
+Podemos visualizarlo escribiendo:
+
+```{r}
+grafico_resultado
+```
+
+## Exportando el gráfico
+
+Para guardar el gráfico utilizamos:
+
+```{r}
+ggsave(
+  filename = "grafico_resultado.png",
+  plot = grafico_resultado,
+  width = 8,
+  height = 6
+)
+```
+
+### ¿Qué significa cada argumento?
+
+- `filename = "grafico_resultado.png"` → indica el nombre y formato del archivo que se guardará.
+
+- `plot = grafico_resultado` → indica cuál de nuestros gráficos queremos guardar.
+
+- `width = 8` → establece el ancho de la imagen.
+
+- `height = 6` → establece la altura de la imagen.
+
+El formato `.png` permite guardar el gráfico como una imagen que posteriormente puede utilizarse en nuestro informe.
+
+## Interpretación
+
+La función `ggsave()` permite conservar los gráficos realizados durante el análisis y utilizarlos posteriormente fuera de RStudio. De esta manera, los resultados gráficos pueden incorporarse al documento reproducible o a otros materiales de presentación.
+
+# Conclusión
+
+En esta sesión aprendimos a utilizar diferentes tipos de gráficos para representar y comprender mejor la información de nuestra base de datos **dengue**. Trabajamos con variables categóricas mediante gráficos de barras y con la variable numérica **Edad** mediante histogramas y boxplots. También realizamos gráficos que permitieron comparar variables categóricas entre sí, como **Resultado e IgM**, y una variable numérica con una categórica, como **Edad y Resultado**.
+
+Además, identificamos que no es posible realizar directamente el análisis de **dos variables numéricas**, debido a que nuestra base solamente cuenta con **Edad** como variable numérica. Finalmente, aprendimos a exportar los gráficos utilizando `ggsave()`, lo que permite conservar las figuras y utilizarlas posteriormente en nuestro informe.

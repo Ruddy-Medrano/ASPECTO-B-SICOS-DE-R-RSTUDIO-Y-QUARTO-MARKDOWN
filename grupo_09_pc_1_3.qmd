@@ -1,0 +1,532 @@
+---
+Title: "grupo_09_pc1_1_3"
+Author: "Fernanda Lovon"
+Integrantes: 
+1. Franco Lobaton, Summy Zaray
+2. Lovon Ventura, Carla Fernanda
+3. Medrano Flores, Ruddy Isabel
+4. Pichihua Romero, Erick Efraín
+---
+
+# PC1-3 — Estadística descriptiva: resumen de datos
+
+## Introducción
+
+En este trabajo se realizará el resumen descriptivo de una base de datos relacionada con casos de dengue utilizando RStudio. La estadística descriptiva permite organizar y resumir la información de una base de datos mediante frecuencias, porcentajes y medidas estadísticas.
+
+Primero se revisarán los tipos de variables y se realizarán resúmenes de las variables categóricas y numéricas. Luego, se realizarán resúmenes agrupados y finalmente se construirá la **Tabla 1**, utilizando el paquete `gtsummary`, con el objetivo de presentar de manera ordenada las principales características de los datos.
+
+# 1. Los paquetes y el dataset para esta sesión
+
+Al igual que en las sesiones anteriores, se utilizarán diferentes paquetes de R para realizar el análisis descriptivo y construir la Tabla 1.
+
+Instalar los paquetes
+
+```{r}
+install.packages("tidyverse")
+install.packages("here")
+install.packages("rio")
+install.packages("gtsummary")
+install.packages("finalfit")
+install.packages("flextable")
+```
+
+Si ya los instalaste anteriormente, **no necesitas volver a ejecutar `install.packages()`**.
+
+```{r}
+library(tidyverse)
+library(here)
+library(rio)
+library(gtsummary)
+library(finalfit)
+library(flextable)
+```
+
+### Importar nuestra base de datos
+
+Como nuestra base se llama `dengue.csv`, podemos importarla directamente:
+
+```{r}
+data_dengue <- read.csv("/Users/fernanda/Downloads/BIOESTADISTICA/PRACTICA/2. PRACTICA PARA ESTUDIANTES/GRUPO 9 - dengue.csv")
+```
+
+# 2. Resumen de datos
+
+Un paso fundamental en el análisis de datos es la estadística descriptiva, ya que permite resumir la información y conocer las principales características de los datos.
+
+En nuestra base de dengue encontraremos variables categóricas y numéricas. Por ello, utilizaremos diferentes medidas de resumen dependiendo del tipo de variable.
+
+## 2.1 Tipos de variables
+
+Las variables pueden clasificarse en categóricas y numéricas.
+
+En nuestra base de datos:
+
+- `sexo`: categórica
+
+- `edad`: numérica
+
+- `ns1`: categórica
+
+- `igg`: categórica
+
+- `igm`: categórica
+
+- `zona`: categórica
+
+- `tipo_zona`: categórica
+
+- `tipo_vivienda`: categórica
+
+- `distrito`: categórica
+
+- `resultado`: categórica
+
+La variable `edad` es numérica, mientras que las demás variables corresponden principalmente a categorías.
+
+# 3. El "paso 0" del análisis descriptivo
+
+Antes de realizar el análisis descriptivo, es importante inspeccionar la base de datos para conocer su estructura, el número de variables, el número de observaciones y los tipos de datos.
+
+```{r}
+str(data_dengue)
+```
+
+También podemos revisar rápidamente la información:
+
+```{r}
+glimpse(data_dengue)
+```
+
+Nuestra base contiene **1000 observaciones y 10 variables**.
+
+# 4. Resumen de variables categóricas
+
+Las variables categóricas pueden resumirse mediante frecuencias simples y porcentajes.
+
+En nuestro caso podemos empezar con la variable `sexo`.
+
+## Frecuencia absoluta
+
+```{r}
+table(data_dengue$Genero, useNA = "ifany")
+```
+
+Como en nuestro archivo original la variable se llama `Genero`, usamos ese nombre.
+
+Frecuencia relativa
+
+```{r}
+prop.table(table(data_dengue$Genero, useNA = "ifany"))
+```
+
+Esto permite conocer la proporción de participantes pertenecientes a cada categoría.
+
+### Usando `table()`
+
+Una forma sencilla de obtener la frecuencia de cada categoría es utilizando la función `table()`. Esta función permite conocer el número de participantes que pertenece a cada categoría de una variable.
+
+```{r}
+sort(table(data_dengue$Genero, useNA = "ifany"), decreasing = TRUE)
+```
+
+## Resumen de otras variables categóricas
+
+También podemos revisar las variables relacionadas con las pruebas de dengue:
+
+```{r}
+table(data_dengue$NS1, useNA = "ifany")
+```
+
+```{r}
+prop.table(table(data_dengue$NS1, useNA = "ifany"))
+```
+
+```{r}
+table(data_dengue$IgG, useNA = "ifany")
+```
+
+```{r}
+prop.table(table(data_dengue$IgG, useNA = "ifany"))
+```
+
+```{r}
+table(data_dengue$IgM, useNA = "ifany")
+```
+
+```{r}
+prop.table(table(data_dengue$IgM, useNA = "ifany"))
+```
+
+Y finalmente podemos revisar el resultado:
+
+```{r}
+table(data_dengue$Resultado, useNA = "ifany")
+```
+
+```{r}
+prop.table(table(data_dengue$Resultado, useNA = "ifany"))
+```
+
+# 5. Resumen de variables continuas
+
+Las variables numéricas también presentan una distribución. Para resumirlas podemos utilizar diferentes medidas estadísticas, como la media, la desviación estándar, la mediana y el rango intercuartílico.
+
+En nuestra base de datos, utilizaremos la variable **Edad**, que es una variable numérica.
+
+## 5.1 Media
+
+La media permite obtener el valor promedio de una variable numérica. En R utilizamos la función `mean()`.
+
+```{r}
+mean(data_dengue$Edad, na.rm = TRUE)
+```
+
+El argumento `na.rm = TRUE` permite excluir los valores perdidos del cálculo, en caso de que existieran.
+
+## 5.2 La desviación estándar
+
+La desviación estándar es una medida de dispersión que permite conocer qué tan alejados se encuentran los valores respecto a su promedio.
+
+En R utilizamos la función `sd()`.
+
+```{r}
+sd(data_dengue$Edad, na.rm = TRUE)
+```
+
+## 5.3 Otras medidas de resumen
+
+También podemos utilizar otras medidas para describir la variable `Edad`, como la **mediana**, el **mínimo**, el **máximo** y el **rango intercuartílico**.
+
+### Mediana
+
+La mediana es el valor que divide los datos en dos partes iguales.
+
+```{r}
+median(data_dengue$Edad, na.rm = TRUE)
+```
+
+### Valor mínimo
+
+```{r}
+min(data_dengue$Edad, na.rm = TRUE)
+```
+
+### Rango intercuartílico
+
+El rango intercuartílico permite conocer la diferencia entre el tercer y primer cuartil.
+
+```{r}
+IQR(data_dengue$Edad, na.rm = TRUE)
+```
+
+### Valor máximo
+
+```{r}
+max(data_dengue$Edad, na.rm = TRUE)
+```
+
+# 6. La función `summary()`
+
+La función `summary()` permite obtener varias medidas estadísticas de una variable numérica al mismo tiempo. En nuestra base utilizaremos la variable `Edad`.
+
+```{r}
+summary(data_dengue$Edad)
+```
+
+Con esta función podemos observar el valor mínimo, primer cuartil, mediana, media, tercer cuartil y máximo de la edad.
+
+# 7. Resumen por otra variable
+
+Además de resumir los datos de manera general, podemos obtener información según diferentes grupos.
+
+En nuestra base utilizaremos la variable `Resultado` para comparar a los participantes según su resultado de dengue.
+
+### Cantidad y porcentaje por resultado
+
+```{r}
+data_dengue |> 
+  group_by(Resultado) |> 
+  summarise(
+    n_observ = n(),
+    porcentaje = (n_observ / nrow(data_dengue) * 100)
+  )
+```
+
+### Promedio de edad según resultado
+
+También podemos calcular el promedio de edad para cada grupo:
+
+```{r}
+data_dengue |> 
+  group_by(Resultado) |> 
+  summarize(
+    promedio = mean(Edad, na.rm = TRUE)
+  )
+```
+
+### Promedio de edad según resultado y sexo
+
+Podemos agregar una segunda variable para obtener un resumen más específico:
+
+```{r}
+data_dengue |> 
+  group_by(Resultado, Genero) |> 
+  summarize(
+    promedio = mean(Edad, na.rm = TRUE)
+  )
+```
+
+### Varias medidas al mismo tiempo
+
+También podemos calcular el promedio, desviación estándar y edad máxima:
+
+```{r}
+
+data_dengue |> 
+  group_by(Resultado, Genero) |> 
+  summarize(
+    promedio_edad = mean(Edad, na.rm = TRUE),
+    DE = sd(Edad, na.rm = TRUE),
+    max_edad = max(Edad, na.rm = TRUE)
+  )
+```
+
+### Resumen utilizando `filter()`
+
+La función `filter()` permite seleccionar determinadas observaciones de la base.
+
+Por ejemplo, podemos seleccionar únicamente a los participantes con resultado positivo:
+
+```{r}
+data_dengue |> 
+  filter(Resultado == "Dengue positivo") |> 
+  group_by(Genero) |> 
+  summarize(
+    p25 = quantile(Edad, probs = 0.25, na.rm = TRUE),
+    p50 = quantile(Edad, probs = 0.50, na.rm = TRUE),
+    p75 = quantile(Edad, probs = 0.75, na.rm = TRUE)
+  )
+```
+
+De esta manera obtenemos los percentiles 25, 50 y 75 de la edad de los participantes con resultado positivo, separados por sexo.
+
+### Resumen utilizando `across()`
+
+La función `across()` permite aplicar diferentes funciones a varias variables al mismo tiempo.
+
+En nuestra base, podemos utilizarla para resumir las variables numéricas:
+
+```{r}
+data_dengue |> 
+  group_by(Resultado) |> 
+  summarize(
+    across(
+      .cols = where(is.numeric),
+      .fns = list(
+        "promedio" = mean,
+        "DE" = sd,
+        "máximo" = max
+      ),
+      na.rm = TRUE
+    )
+  )
+```
+
+En este caso, como `Edad` es nuestra variable numérica, el resumen se realizará sobre ella.
+
+# 8. Una pausa para hablar sobre `select()`
+
+La función `select()` permite seleccionar determinadas variables o columnas de una base de datos.
+
+Por ejemplo, podemos seleccionar algunas de las variables de nuestra base de dengue:
+
+```{r}
+data_dengue |> 
+  select(Genero, Edad, NS1, IgG, IgM, Resultado)
+```
+
+También podemos seleccionar las variables que utilizaremos posteriormente para construir nuestra Tabla 1:
+
+```{r}
+data_dengue |> 
+  select(
+    Edad,
+    Genero,
+    NS1,
+    IgG,
+    IgM,
+    Tipo_Zona,
+    Tipo_Vivienda,
+    Resultado
+  )
+```
+
+# 9. La "Tabla 1" con el paquete `gtsummary`
+
+En los estudios de ciencias de la salud, la **Tabla 1** permite presentar de manera resumida las principales características de la población estudiada.
+
+Para construir nuestra tabla utilizaremos la función `tbl_summary()` del paquete `gtsummary`.
+
+Primero seleccionamos las variables que queremos incluir:
+
+```{r}
+data_dengue |> 
+  select(
+    Edad,
+    Genero,
+    NS1,
+    IgG,
+    IgM,
+    Tipo_Zona,
+    Tipo_Vivienda,
+    Resultado
+  ) |> 
+  tbl_summary()
+```
+
+## Tabla 1 según resultado de dengue
+
+Podemos utilizar el argumento `by =` para presentar las características de los participantes según su resultado de dengue:
+
+```{r}
+data_dengue |> 
+  select(
+    Edad,
+    Genero,
+    NS1,
+    IgG,
+    IgM,
+    Tipo_Zona,
+    Tipo_Vivienda,
+    Resultado
+  ) |> 
+  tbl_summary(
+    by = Resultado
+  )
+```
+
+## Configuración del idioma y estilo
+
+Para presentar la tabla en español:
+
+```{r}
+theme_gtsummary_language(language = "es")
+```
+
+También podemos utilizar el estilo JAMA mostrado en el material del profesor:
+
+```{r}
+theme_gtsummary_journal(journal = "jama")
+```
+
+## Preparación de las variables para la Tabla 1
+
+Antes de generar la tabla definitiva, debemos asegurarnos de que las variables categóricas estén correctamente codificadas.
+
+```{r}
+data_dengue_0 <- data_dengue |> 
+  mutate(
+    Edad = ff_label(Edad, "Edad (años)"),
+    
+    Genero = as.factor(Genero) |> 
+      ff_label("Sexo"),
+    
+    NS1 = as.factor(NS1) |> 
+      ff_label("Prueba NS1"),
+    
+    IgG = as.factor(IgG) |> 
+      ff_label("IgG"),
+    
+    IgM = as.factor(IgM) |> 
+      ff_label("IgM"),
+    
+    Tipo_Zona = as.factor(Tipo_Zona) |> 
+      ff_label("Tipo de zona"),
+    
+    Tipo_Vivienda = as.factor(Tipo_Vivienda) |> 
+      ff_label("Tipo de vivienda"),
+    
+    Resultado = as.factor(Resultado) |> 
+      ff_label("Resultado de dengue")
+  )
+```
+
+Podemos comprobar la estructura de la nueva base:
+
+```{r}
+str(data_dengue_0)
+```
+
+## Creación de la Tabla 1 definitiva
+
+Ahora generamos la tabla agrupada según el resultado de dengue:
+
+```{r}
+tabla_1 <- data_dengue_0 |> 
+  select(
+    Edad,
+    Genero,
+    NS1,
+    IgG,
+    IgM,
+    Tipo_Zona,
+    Tipo_Vivienda,
+    Resultado
+  ) |> 
+  tbl_summary(
+    by = Resultado
+  )
+
+tabla_1
+```
+
+## Añadiendo una columna total
+
+Siguiendo el procedimiento del profesor, podemos agregar una columna que muestre el total de participantes:
+
+```{r}
+tabla_1 <- data_dengue_0 |> 
+  select(
+    Edad,
+    Genero,
+    NS1,
+    IgG,
+    IgM,
+    Tipo_Zona,
+    Tipo_Vivienda,
+    Resultado
+  ) |> 
+  tbl_summary(
+    by = Resultado
+  ) |> 
+  modify_spanning_header(
+    all_stat_cols() ~ "**Resultado de dengue**"
+  ) |> 
+  add_overall()
+
+tabla_1
+```
+
+# 9.1 Exportando la Tabla 1
+
+Finalmente, podemos convertir nuestra tabla a un formato que pueda ser exportado a Word.
+
+```{r}
+tabla_1_flex <- as_flex_table(tabla_1)
+```
+
+Luego guardamos la tabla como archivo `.docx`:
+
+```{r}
+save_as_docx(
+  tabla_1_flex,
+  path = "tabla_1_dengue.docx"
+)
+```
+
+Esto generará un archivo llamado **`tabla_1_dengue.docx`** en la carpeta de trabajo del proyecto.
+
+# Conclusión
+
+En conclusión, en esta práctica se realizó el resumen descriptivo de una base de datos de dengue utilizando RStudio. Se obtuvieron frecuencias y porcentajes para las variables categóricas y medidas estadísticas para la variable numérica. También se realizaron resúmenes según el resultado de dengue y finalmente se elaboró la Tabla 1 utilizando `gtsummary`, permitiendo presentar de forma ordenada las principales características de los datos.

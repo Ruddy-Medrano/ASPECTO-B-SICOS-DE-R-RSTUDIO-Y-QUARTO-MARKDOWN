@@ -1,0 +1,99 @@
+---
+title: "GRUPO 9"
+format: html
+editor: visual
+---
+
+## Opción 1: Regresión Logística Binaria (Variable respuesta: 0 o 1 / No o Sí)
+
+#### a. Documentación del código en RStudio:
+
+```{r}
+library(tidyverse)
+```
+
+```{r}
+modelo_logist <- glm (variable_respuesta "variable1 + variable2"
+                    data = s09_circunf_glucosa
+                    family = binomial(link = "s09_circunf_glucosa"))
+```
+
+```{r}
+summary(s09_circunf_glucosa)
+```
+
+```{r}
+exp(coef(s09_circunf_glucosa))
+exp(confint(s09_circunf_glucosa))
+```
+
+#### b. Cómo interpretar los resultados en tu trabajo:
+
+- **Coeficientes (**beta): Indican la dirección de la relación. Si el coeficiente es positivo, aumenta la probabilidad de que ocurra el evento de interés.
+
+- **p-valor (`Pr(>|z|)`):** Si el $p\text{-valor} < 0.05$, la variable independiente influye de manera estadísticamente significativa en la variable respuesta.
+
+- **Odds Ratio (OR):** Un $\text{OR} > 1$ indica cuántas veces más probable es que ocurra el evento por cada unidad de incremento en la variable independiente (o en comparación con la categoría de referencia).
+
+### Opción 2: Regresión Logística Ordinal (Variable respuesta con orden: Ej. Leve \< Moderado \< Severo)
+
+#### a. Documentación del código en RStudio:
+
+```{r}
+library(MASS)
+library(tidyverse)
+```
+
+```{r}
+s09_circunf_glucosa$variable_respuesta <- factor(s09_circunf_glucosa$variable_respuesta, 
+                                       ordered = TRUE, 
+                  
+```
+
+```{r}
+modelo_ordinal <- polr(variable_respuesta ~ variable1 + variable2, 
+                       data = s09_circunf_glucosa
+                       Hess = TRUE)
+```
+
+```{r}
+summary(s09_circunf_glucosa)
+```
+
+```{r}
+exp(coef(modelo_ordinal))
+```
+
+#### b. Cómo interpretar los resultados en tu trabajo:
+
+- **Odds Ratio (OR):** Representa el efecto de la variable sobre la probabilidad de pasar a una categoría superior (por ejemplo, pasar de severidad "Baja" a "Media" o "Alta").
+
+- **Supuesto de proporcionales:** Se asume que el efecto de las variables independientes es constante entre los distintos puntos de corte de las categorías ordenadas.
+
+### Opción 3: Regresión de Poisson (Variable respuesta: Conteo de eventos: 0, 1, 2, 3...)
+
+#### a. Documentación del código en RStudio:
+
+```{r}
+library(tidyverse)
+```
+
+```{r}
+modelo_poisson <- glm(variable_respuesta ~ variable1 + variable2, 
+                      data = s09_circunf_glucosa 
+                      family = poisson(link = "s09_circunf_glucosa "))
+```
+
+```{r}
+summary(s09_circunf_glucosa)
+```
+
+```{r}
+exp(coef(s09_circunf_glucosa))
+```
+
+#### b. Cómo interpretar los resultados en tu trabajo:
+
+- **Incidence Rate Ratio (IRR) / Razones de Tasas:** Se obtienen aplicando la exponencial a los coeficientes (beta).
+
+- Si $\text{IRR} = 1.30$, significa que la tasa de ocurrencia del evento aumenta en un $30\%$ por cada unidad que incrementa la variable explicativa.

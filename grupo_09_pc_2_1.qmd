@@ -1,0 +1,309 @@
+---
+Title: "Grupo_09_pc2_2_1"
+Author: "Fernanda Lovon"
+Integrantes: 
+1. Franco Lobaton, Summy Zaray
+2. Lovon Ventura, Carla Fernanda
+3. Medrano Flores, Ruddy Isabel
+4. Pichihua Romero, Erick Efraín
+---
+
+# PC2 - SEMANA 6 — PODER ESTADÍSTICO Y CÁLCULO DE MUESTRA
+
+## Introducción
+
+El tamaño de muestra es un aspecto importante en una investigación, ya que permite determinar cuántos participantes son necesarios para obtener resultados confiables. Una muestra demasiado pequeña puede dificultar la identificación de diferencias o efectos que realmente existen, mientras que una muestra adecuadamente calculada permite utilizar mejor los recursos disponibles.
+
+En esta sesión trabajaremos con nuestra base de datos **dengue**, conformada por 1000 participantes. Utilizaremos la información disponible en las variables de la base para realizar cálculos relacionados con el tamaño de muestra y la potencia estadística.
+
+Primero estimaremos el tamaño de muestra necesario para estudiar la proporción de participantes con resultado positivo para dengue. Posteriormente, utilizaremos las variables **Resultado** e **IgM** para realizar un ejercicio de cálculo de muestra para un estudio de casos y controles.
+
+Finalmente, revisaremos los procedimientos relacionados con estudios de cohorte y cálculo de poder estadístico, determinando si estos pueden aplicarse de manera adecuada a nuestra base de datos según la información que contiene.
+
+# Importación de la base de datos
+
+Para esta sesión utilizaremos la base de datos **dengue.csv**, que contiene información de 1000 participantes.
+
+La base de datos será importada a R para poder utilizar sus variables en los cálculos posteriores.
+
+```{r}
+dengue <- read.csv("/Users/fernanda/Downloads/BIOESTADISTICA/PRACTICA/2. PRACTICA PARA ESTUDIANTES/dengue.csv")
+```
+
+# Instalación y carga del paquete
+
+El Script 6 utiliza el paquete **`epiR`**, que contiene las funciones necesarias para realizar los cálculos de tamaño de muestra y potencia estadística.
+
+Primero instalamos el paquete:
+
+```{r}
+install.packages("epiR")
+```
+
+Luego lo cargamos:
+
+```{r}
+library(epiR)
+```
+
+# 1. Cálculo de muestra para un estudio de prevalencia
+
+En este primer procedimiento buscamos determinar **cuántos participantes serían necesarios para estimar la proporción de personas con resultado positivo para dengue**.
+
+Para realizar este cálculo necesitamos conocer primero qué proporción de participantes de nuestra base presenta el resultado que nos interesa estudiar.
+
+En este caso utilizaremos la variable **Resultado**, ya que permite identificar a los participantes con resultado positivo y negativo para dengue.
+
+## Identificación de la proporción de participantes con dengue positivo
+
+Primero obtenemos la frecuencia de cada resultado presente en nuestra base:
+
+```{r}
+table(dengue$Resultado)
+```
+
+A partir de esta información identificamos que **533 participantes presentan un resultado positivo para dengue**, de un total de **1000 participantes**.
+
+Esta información es importante porque nos permite conocer qué tan frecuente es el evento que queremos estudiar dentro de nuestra población de referencia.
+
+## Cálculo de la proporción observada
+
+Para utilizar esta información en el cálculo del tamaño de muestra, necesitamos expresar la frecuencia de dengue positivo como una **proporción**.
+
+La proporción se obtiene dividiendo el número de participantes con resultado positivo entre el número total de participantes:
+
+```{r}
+Py <- 533 / 1000
+Py
+```
+
+El resultado obtenido es:
+
+**Py = 0.533**
+
+Esto significa que, en nuestra base de datos, la proporción de participantes con resultado positivo para dengue es de **53.3 %**.
+
+Esta proporción se almacena en el objeto `Py`, que posteriormente será utilizada por la función de cálculo de tamaño de muestra.
+
+## Cálculo del tamaño de muestra
+
+Una vez conocida la proporción observada, podemos calcular cuántos participantes serían necesarios para estimar esta proporción bajo determinadas condiciones de precisión y confianza.
+
+Para ello utilizamos la función `epi.sssimpleestb()`:
+
+```{r}
+epi.sssimpleestb(
+  N = NA,
+  Py = Py,
+  epsilon = 0.20,
+  error = "relative",
+  se = 1,
+  sp = 1,
+  nfractional = FALSE,
+  conf.level = 0.95
+)
+```
+
+En este cálculo:
+
+- `Py = Py` utiliza la proporción observada de dengue positivo, que es **0.533**.
+
+- `epsilon = 0.20` establece un **error relativo permitido del 20 %**.
+
+- `error = "relative"` indica que estamos trabajando con un error relativo.
+
+- `conf.level = 0.95` establece un **nivel de confianza del 95 %**.
+
+- `N = NA` indica que no estamos especificando un tamaño de población finito conocido.
+
+- `nfractional = FALSE` indica que el tamaño de muestra se expresará como un número entero de participantes.
+
+Con estos parámetros, la función estima el número mínimo de participantes que necesitaríamos para estudiar la proporción de dengue positivo manteniendo las condiciones establecidas.
+
+## Interpretación del resultado
+
+El resultado obtenido corresponde al **tamaño de muestra necesario para estimar la proporción de participantes con resultado positivo para dengue**.
+
+En nuestro caso, el cálculo parte de una proporción observada de **53.3 %**, utiliza un **error relativo del 20 %** y un **nivel de confianza del 95 %**.
+
+Con estos parámetros, el cálculo da aproximadamente **85 participantes** como tamaño de muestra necesario.
+
+Esto significa que, bajo las condiciones establecidas, una muestra de aproximadamente **85 participantes** sería suficiente para estimar la proporción de dengue positivo con la precisión y confianza definidas en el análisis.
+
+# 2. Cálculo de muestra para un estudio de casos y controles
+
+En este procedimiento buscamos estimar **cuántos participantes serían necesarios para realizar un estudio de casos y controles**, considerando una relación entre una condición de exposición y un resultado.
+
+Para adaptar este análisis a nuestra base de datos, consideraremos como **casos** a los participantes que presentan un resultado positivo para dengue y como **controles** a los participantes que presentan un resultado negativo.
+
+Como variable de exposición utilizaremos **IgM**, diferenciando entre participantes con IgM positiva e IgM negativa.
+
+Este análisis nos permitirá utilizar la información observada en nuestra base para estimar el tamaño de muestra necesario bajo una potencia estadística del **80 %** y un nivel de confianza del **95 %**.
+
+## Identificación de casos y controles
+
+Primero necesitamos conocer cómo se distribuyen los resultados de dengue según la presencia o ausencia de IgM.
+
+Para ello utilizamos una tabla de contingencia entre las variables `Resultado` e `IgM`:
+
+```{r}
+table(dengue$Resultado, dengue$IgM)
+```
+
+Esta información nos permite identificar, dentro del grupo de controles, cuántos participantes presentan IgM positiva y cuántos presentan IgM negativa.
+
+En nuestra base, entre los participantes con **resultado negativo para dengue**, encontramos **216 participantes con IgM positiva** y **251 con IgM negativa**.
+
+## Cálculo de la proporción de exposición en los controles
+
+En un estudio de casos y controles necesitamos conocer la proporción de participantes expuestos dentro del grupo control.
+
+En nuestro caso, consideramos como exposición la presencia de **IgM positiva**.
+
+Por ello, dividimos el número de controles con IgM positiva entre el total de controles:
+
+```{r}
+p0 <- 216 / (251 + 216)
+p0
+```
+
+El resultado obtenido es aproximadamente **0.463**, lo que significa que alrededor del **46.3 % de los controles presentan IgM positiva**.
+
+Esta proporción se almacena en `p0` y será utilizada posteriormente para calcular el tamaño de muestra.
+
+## Cálculo de la odds ratio observada
+
+También necesitamos conocer la **odds ratio (OR)** observada en nuestros datos.
+
+La odds ratio permite comparar las probabilidades relativas de exposición entre los casos y los controles. En este ejercicio nos permite expresar la asociación observada entre la presencia de IgM y el resultado de dengue.
+
+Para obtenerla utilizamos los valores de nuestra base:
+
+```{r}
+OR <- (259 * 251) / (274 * 216)
+OR
+```
+
+El resultado es aproximadamente **1.10**.
+
+Esto indica que, en los datos observados, la asociación entre las variables utilizadas es cercana a una OR de 1.
+
+## Cálculo del tamaño de muestra
+
+Una vez que tenemos la proporción de exposición entre los controles (`p0`) y la odds ratio observada (`OR`), podemos utilizarlas para estimar el tamaño de muestra necesario.
+
+En este ejercicio consideraremos:
+
+- una relación de **1 caso por cada 1 control**;
+
+- una **potencia estadística del 80 %**;
+
+- un **nivel de confianza del 95 %**;
+
+- y un estudio de casos y controles **no pareado**.
+
+Para realizar el cálculo utilizamos:
+
+```{r}
+epi.sscc(
+  OR = OR,
+  p1 = NA,
+  p0 = p0,
+  n = NA,
+  power = 0.80,
+  r = 1,
+  phi.coef = 0,
+  design = 1,
+  sided.test = 2,
+  conf.level = 0.95,
+  method = "unmatched",
+  nfractional = FALSE,
+  fleiss = FALSE
+)
+```
+
+### ¿Qué estamos indicando en este cálculo?
+
+- `OR = OR`: utiliza la odds ratio que observamos en nuestra base de datos.
+
+- `p0 = p0`: utiliza la proporción de exposición observada entre los controles.
+
+- `power = 0.80`: establece una potencia estadística del **80 %**.
+
+- `r = 1`: indica que tendremos **1 control por cada caso**.
+
+- `sided.test = 2`: utiliza una prueba de dos lados.
+
+- `conf.level = 0.95`: establece un nivel de confianza del **95 %**.
+
+- `method = "unmatched"`: indica que estamos considerando un estudio de casos y controles **no pareado**.
+
+- `n = NA`: dejamos que R calcule el tamaño de muestra necesario.
+
+### Interpretación
+
+El resultado obtenido nos permitirá determinar **cuántos casos y cuántos controles serían necesarios** para realizar un estudio de casos y controles bajo los parámetros establecidos.
+
+En este ejercicio, el cálculo utiliza la información observada en nuestra base de datos de dengue, específicamente la relación entre el resultado de dengue y la presencia de IgM.
+
+**Importante:** aquí estamos utilizando IgM como variable de exposición únicamente para realizar la adaptación del ejercicio a nuestra base de datos. No estamos afirmando que la IgM sea una exposición causal al dengue.
+
+# 3. Cálculo de muestra para un estudio de cohorte
+
+Un estudio de cohorte permite comparar la aparición de un evento entre un grupo de participantes **expuestos** y otro grupo **no expuesto**, realizando un seguimiento de los participantes durante un determinado periodo de tiempo.
+
+Para calcular el tamaño de muestra de este tipo de estudio se necesita información relacionada con la **incidencia del evento y el tiempo durante el cual los participantes serán observados**.
+
+En nuestra base de datos `dengue`, las variables disponibles describen las características y resultados de los participantes, pero **no contamos con una variable que indique el tiempo de seguimiento de cada participante** ni con información de eventos ocurridos durante un periodo de seguimiento.
+
+Por ejemplo, nuestra base permite identificar si un participante tuvo un resultado positivo o negativo para dengue, pero no indica durante cuánto tiempo fue observado ni en qué momento ocurrió el evento.
+
+## Evaluación de la información disponible
+
+Para realizar correctamente un cálculo de tamaño de muestra para una cohorte necesitaríamos información como:
+
+- un grupo de participantes expuestos;
+
+- un grupo de participantes no expuestos;
+
+- el número de eventos ocurridos en cada grupo;
+
+- y el tiempo de seguimiento de los participantes.
+
+Nuestra base de datos no contiene estos elementos de seguimiento temporal.
+
+Por esta razón, **no realizaremos el cálculo de tamaño de muestra para un estudio de cohorte con nuestra base de dengue**, ya que hacerlo implicaría introducir datos que no se encuentran disponibles en nuestra información original.
+
+### Interpretación
+
+El procedimiento de cohorte **no es aplicable directamente a nuestra base de datos**, debido a que esta no contiene información de seguimiento temporal ni datos de incidencia por tiempo de observación.
+
+Por lo tanto, para mantener el análisis basado únicamente en la información disponible en nuestra base, este procedimiento no será desarrollado mediante un cálculo en R.
+
+# 4. Cálculo de poder estadístico
+
+El poder estadístico permite evaluar la capacidad de un estudio para detectar un efecto o una diferencia cuando realmente existe. En términos generales, un estudio con mayor poder tiene una menor probabilidad de no detectar un efecto real.
+
+Para calcular el poder estadístico en un estudio de cohorte se necesita información relacionada con el **tamaño de muestra, la incidencia del evento y el tiempo de seguimiento** de los participantes.
+
+En nuestro caso, la base de datos `dengue` contiene información sobre el resultado de dengue, IgM, IgG, NS1 y otras características de los participantes, pero **no contiene información sobre el tiempo de seguimiento ni sobre la ocurrencia de eventos durante un periodo determinado**.
+
+## Evaluación de la información disponible
+
+El cálculo del poder estadístico para el diseño de cohorte requiere los mismos elementos que identificamos en el punto anterior. Por ello, no podemos obtener un poder estadístico válido para este diseño utilizando únicamente nuestra base de datos.
+
+Aunque tenemos un total de 1000 participantes, este dato por sí solo no permite calcular el poder estadístico de una cohorte. También sería necesario conocer cómo se distribuyeron los eventos durante el periodo de seguimiento y las tasas de incidencia correspondientes.
+
+Por esta razón, **no realizaremos el cálculo del poder estadístico mediante `epi.sscohortt()` con nuestra base de dengue**, ya que tendríamos que agregar información que no está disponible en nuestros datos.
+
+## Interpretación
+
+En nuestra base de datos no es posible estimar de manera adecuada el poder estadístico para un estudio de cohorte, debido a la ausencia de información de seguimiento temporal e incidencia.
+
+Por lo tanto, este procedimiento **no se aplica a nuestra base de datos de dengue** y se mantiene únicamente el análisis de los procedimientos que pueden realizarse con la información disponible.
+
+# Conclusión
+
+En esta sesión aprendimos a aplicar diferentes procedimientos para determinar el tamaño de muestra y comprender la importancia del poder estadístico en una investigación. Utilizando nuestra base de datos de dengue, pudimos calcular un tamaño de muestra de **85 participantes** para estimar la proporción de resultados positivos y adaptar el procedimiento de casos y controles utilizando las variables **Resultado** e **IgM**.
+
+Asimismo, al revisar los procedimientos para estudios de cohorte y poder estadístico, identificamos que nuestra base de datos no cuenta con información de seguimiento e incidencia necesaria para realizar estos cálculos. Esto nos permitió reconocer que **no todos los procedimientos estadísticos pueden aplicarse a cualquier base de datos**, sino que debemos considerar el tipo de estudio y las variables disponibles antes de realizar un análisis.
